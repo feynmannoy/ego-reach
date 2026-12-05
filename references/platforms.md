@@ -16,7 +16,7 @@ These notes describe the original macOS smoke test from 2026-11-25. Endpoints an
 
 ## CLI details
 
-- Bilibili: `bili status` reports sign-in; public commands can work even when it reports `not_authenticated`. The wrapper defaults search to video. Details accept a BV identifier; subtitles and comments require their respective flags. For an anonymous subtitle miss, follow [Bilibili video summaries](../SKILL.md#bilibili-video-summaries).
+- Bilibili: `bili status` reports sign-in; public commands can work even when it reports `not_authenticated`. The wrapper defaults search to video. Details accept a BV identifier; subtitles and comments require their respective flags. For video captions, see [Bilibili subtitle tracks](#bilibili-subtitle-tracks).
 - GitHub: use read-only `gh search … --json <fields>` or `gh api` reads with `--paginate` when necessary. Prefer normal web fetch for public pages when it is enough.
 
 ## HTTP field mappings
@@ -27,6 +27,8 @@ These notes describe the original macOS smoke test from 2026-11-25. Endpoints an
 - Juejin and CSDN use undocumented site endpoints. They can change or throttle requests. Do not bypass access controls; stop after two consecutive failures in a channel.
 
 ## Bilibili subtitle tracks
+
+For a video summary, start with `bash scripts/bili.sh subtitle <bv> [chars]`. If it returns `login:false, available:false`, check Bilibili sign-in with `bash scripts/ego.sh state bilibili`. If already signed in, open the video in ego-browser and look for tracks in the video's language, including AI tracks.
 
 In the signed-in video page, use the player's subtitle control or read `https://api.bilibili.com/x/player/wbi/v2?bvid=<bv>&cid=<cid>` from the page with credentials included. Use the CID for the selected video part. The track list is `data.subtitle.subtitles`; `lan` identifies the language (e.g. `ai-zh`), and `subtitle_url` points to the caption JSON. Its `body[]` entries contain `from`, `to`, and `content`. Keep timestamps for citations; omit the temporary caption URLs and account data from output.
 
