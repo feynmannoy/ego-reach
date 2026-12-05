@@ -4,7 +4,7 @@ These notes describe the original macOS smoke test from 2026-11-25. Endpoints an
 
 | Platform | Public access | Additional access |
 |---|---|---|
-| Bilibili | Search, rankings, trending videos, creator profiles, video details and comments through `bili` | Caption availability can depend on sign-in and whether the creator supplied captions |
+| Bilibili | Search, rankings, trending videos, creator profiles, video details and comments through `bili` | The signed-in player may also offer AI captions |
 | GitHub | Public pages through ordinary web tools | `gh` uses the user's existing CLI session for structured repo, code, issue and PR searches |
 | Juejin | Anonymous search and article detail, including Markdown | Search may omit author; check the article page |
 | CSDN | Anonymous blog search and excerpts | Full text may require opening the rendered article |
@@ -16,7 +16,7 @@ These notes describe the original macOS smoke test from 2026-11-25. Endpoints an
 
 ## CLI details
 
-- Bilibili: `bili status` reports sign-in; public commands can work even when it reports `not_authenticated`. The wrapper defaults search to video. Details accept a BV identifier; subtitles and comments require their respective flags. If captions are unavailable, report it and ask before transcribing audio or downloading a model. Let the user handle interactive sign-in.
+- Bilibili: `bili status` reports sign-in; public commands can work even when it reports `not_authenticated`. The wrapper defaults search to video. Details accept a BV identifier; subtitles and comments require their respective flags. For an anonymous subtitle miss, follow [Bilibili video summaries](../SKILL.md#bilibili-video-summaries).
 - GitHub: use read-only `gh search … --json <fields>` or `gh api` reads with `--paginate` when necessary. Prefer normal web fetch for public pages when it is enough.
 
 ## HTTP field mappings
@@ -25,6 +25,10 @@ These notes describe the original macOS smoke test from 2026-11-25. Endpoints an
 - CSDN search: `result_vos[]` contains `title`, `url`, `nickname`, `create_time` (milliseconds), `digg`, `view`, and `description`. Remove highlights and tracking parameters.
 - V2EX search: Sov2EX `hits[]._source` contains `id`, `title`, `content`, `member`, `created`, `node`, and `replies`. Build topic links as `https://www.v2ex.com/t/<id>`. V2EX replies use `.member.username` rather than a plain `member` string.
 - Juejin and CSDN use undocumented site endpoints. They can change or throttle requests. Do not bypass access controls; stop after two consecutive failures in a channel.
+
+## Bilibili subtitle tracks
+
+In the signed-in video page, use the player's subtitle control or read `https://api.bilibili.com/x/player/wbi/v2?bvid=<bv>&cid=<cid>` from the page with credentials included. Use the CID for the selected video part. The track list is `data.subtitle.subtitles`; `lan` identifies the language (e.g. `ai-zh`), and `subtitle_url` points to the caption JSON. Its `body[]` entries contain `from`, `to`, and `content`. Keep timestamps for citations; omit the temporary caption URLs and account data from output.
 
 ## Browser field mappings
 
